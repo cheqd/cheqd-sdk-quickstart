@@ -5,7 +5,8 @@ Go from nothing to a created and resolved `did:cheqd` DID on testnet with [`@che
 ## Before you start
 
 - Node 22 or later.
-- A [cheqd Studio](https://studio.cheqd.net/) account on the Basic or Build plan (new accounts get a 30-day Basic trial), and an [API key](https://docs.cheqd.io/product/getting-started/studio/api-keys) from it. The faucet needs the key.
+- A browser on the same machine. `npm run 00:login` uses it to sign you up for (or in to) [cheqd Studio](https://studio.cheqd.net/) and creates the API key that the faucet needs, so you do not need a key beforehand. The faucet needs the Basic or Build plan; new accounts get a 30-day Basic trial.
+- If you cannot use a browser there, create an [API key](https://docs.cheqd.io/product/getting-started/studio/api-keys) in the Studio portal, set it as `STUDIO_API_KEY` in `.env` and skip `00:login`.
 
 ## Quick start
 
@@ -20,7 +21,9 @@ npm run 04:create-did
 npm run 05:resolve
 ```
 
-`npm run journey` runs steps 1 to 5 in one go. To go further: `npm run 06:create-resource`, `npm run 07:update-did`, and `npm run 08:deactivate-did -- --confirm` (permanent).
+The key that `00:login` creates expires after 30 days, and Studio then answers `401`. To replace it, run `npm run 00:login -- --signin --force`: `--signin` signs in to your existing account, and `--force` replaces the key already in `.env`.
+
+`npm run journey` runs steps 1 to 5 in one go, once you have a key. To go further: `npm run 06:create-resource`, `npm run 07:update-did`, and `npm run 08:deactivate-did -- --confirm` (permanent).
 
 ## Start a new project from this one
 
@@ -34,7 +37,7 @@ This copies the scripts, `AGENTS.md`, `CLAUDE.md` and the Claude Code skill. It 
 
 | Path | What |
 |---|---|
-| `src/01…08-*.ts`, `src/sdk.ts`, `src/config.ts` | The journey, testnet only |
+| `src/00…08-*.ts`, `src/sdk.ts`, `src/config.ts` | The journey, testnet only |
 | `src/alt/studio-rest.ts` | The same outcomes through the cheqd Studio REST API (`npx tsx src/alt/studio-rest.ts`) |
 | `AGENTS.md` / `CLAUDE.md` | Instructions for coding agents, including SDK behaviour the docs don't cover yet |
 | `.agents/skills/cheqd-sdk-quickstart/` | Agent skill that runs the journey (`.claude/skills/` links to it for Claude Code) |

@@ -6,7 +6,7 @@ Testnet-only TypeScript project built on `@cheqd/sdk`. Read this before writing 
 
 - **Testnet only.** Never read, write or request a mainnet mnemonic. `src/config.ts` refuses to run on mainnet; do not remove that guard.
 - **Never print, log or commit `CHEQD_MNEMONIC` or `.did.json`.** Both are gitignored. Do not paste them into chat.
-- **Fund through cheqd Studio only** (`npm run 02:fund`, see "Faucet"). Never print or log `STUDIO_API_KEY`. If funding fails with 401/403/429, stop and report the status and body; do not retry in a loop.
+- **Fund through cheqd Studio only** (`npm run 02:fund`, see "Faucet"). Never print or log `STUDIO_API_KEY`. If funding fails with 401/403/429, stop and report the status and body; do not retry in a loop. A 401 can mean the key has expired (see "Faucet").
 - Node >= 22 (the package declares `engines.node >=22`). ESM only (`"type": "module"`).
 - British English in prose. Kebab-case filenames.
 
@@ -14,7 +14,7 @@ Testnet-only TypeScript project built on `@cheqd/sdk`. Read this before writing 
 
 | Command | Does | Success looks like |
 |---|---|---|
-| `npm run 00:login [-- --signin]` | Opens the browser to sign up for (or, with `--signin`, sign in to) cheqd Studio, creates an API key and saves it to `.env` as `STUDIO_API_KEY`. The user completes the sign-in; you never see the key | `Saved a new cheqd Studio API key to .env` |
+| `npm run 00:login [-- [--signin] [--force]]` | Opens the browser to sign up for (or, with `--signin`, sign in to) cheqd Studio, creates an API key and saves it to `.env` as `STUDIO_API_KEY`. Does nothing if a key is already set, unless you add `--force`. The user completes the sign-in; you never see the key | `Saved a new cheqd Studio API key to .env` |
 | `npm run 01:wallet` | Creates a mnemonic in `.env` (or reuses it), prints the `cheqd1...` address | prints `Address: cheqd1...` |
 | `npm run 02:fund` | Asks Studio's faucet to fund the wallet (`FUND_AMOUNT_CHEQ`, default 10000) | `Funded cheqd1... via <studio url>` and `funded: true` |
 | `npm run 03:balance [-- --wait]` | Reads `ncheq` balance; `--wait` polls every 5s | exit 0 with a positive balance; exit 2 if zero |
@@ -74,6 +74,7 @@ The public site `testnet-faucet.cheqd.io` is behind Cloudflare Access; do not us
 
 - `POST {STUDIO_API_URL}/account/faucet` with header `x-api-key: $STUDIO_API_KEY` and JSON `{ "address": "cheqd1...", "amount": <CHEQ> }`. The address can be any valid testnet address, not only the customer's Studio account.
 - The key needs the `request:faucet:testnet` scope (Basic or Build plan).
+- A key created by `npm run 00:login` expires after 30 days; Studio then returns `401`, the same as for an unknown key. To replace it, tell the user a browser window will open for them to sign in, then run `npm run 00:login -- --signin --force`.
 - Without `amount`, Studio sends 10,000 CHEQ. Fees on testnet are large (see "Fees" above), so do not ask for less.
 - Limits: 100,000 CHEQ per Studio account per calendar month (UTC), across all addresses; an address can hold at most 100,000 CHEQ for the faucet to top it up; 10 seconds between requests. Over quota returns `429` with `Retry-After` and a `quota` object.
 - `STUDIO_API_URL` defaults to production (`studio-api.cheqd.net`). Docs: https://docs.cheqd.io/product/network/tools/testnet-faucet
