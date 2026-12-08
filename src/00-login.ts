@@ -155,7 +155,8 @@ async function createApiKey(token: string): Promise<string> {
 			if (!apiKey) throw new Error('Studio created a key but did not return it.');
 			return apiKey;
 		}
-		const settingUp = res.status === 500 && text.includes('not found in internal storage');
+		// Studio answers 500 without saying why until the account exists, so after a sign-up any 500 is worth waiting for
+		const settingUp = res.status === 500 && (signUp || text.includes('account_not_ready'));
 		if (settingUp && Date.now() < deadline) {
 			console.log('Waiting for cheqd Studio to finish setting up the new account...');
 			await new Promise((r) => setTimeout(r, 3000));
